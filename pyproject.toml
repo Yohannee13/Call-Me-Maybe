@@ -1,0 +1,28 @@
+[project]
+name = "call-me-maybe"
+version = "0.1.0"
+description = "Function calling with constrained decoding"
+requires-python = ">=3.10"
+dependencies = [
+    "llm-sdk",
+    "numpy",
+    "pydantic>=2",
+]
+
+[dependency-groups]
+dev = [
+    "flake8",
+    "mypy",
+    "pytest",
+]
+
+[tool.uv.sources]
+llm-sdk = { path = "llm_sdk" }
+
+[tool.mypy]
+exclude = ["^llm_sdk/"]
+mypy_path = "llm_sdk"
+
+[[tool.mypy.overrides]]
+module = "llm_sdk"
+follow_imports = "silent"
