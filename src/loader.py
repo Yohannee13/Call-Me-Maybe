@@ -2,14 +2,13 @@
 
 import json
 from pathlib import Path
-from typing import Any
 
-from pydantic import TypeAdapter, ValidationError
+from pydantic import TypeAdapter, ValidationError, JsonValue
 
 from src.models import FunctionDef, TestPrompt
 
 
-def _read_json(path: Path) -> Any:
+def _read_json(path: Path) -> JsonValue:
     """Read a JSON file.
 
     Args:
@@ -23,7 +22,8 @@ def _read_json(path: Path) -> Any:
     """
     try:
         with path.open(encoding="utf-8") as file:
-            return json.load(file)
+            data: JsonValue = json.load(file)
+            return data
     except OSError as error:
         raise ValueError(f"cannot read {path}: {error.strerror}") from error
     except UnicodeDecodeError as error:

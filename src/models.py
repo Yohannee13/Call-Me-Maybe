@@ -1,8 +1,8 @@
 """Data models of the input and output file."""
 
-from typing import Any, Literal
+from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue
 from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
 
 ParamType = Literal["number", "integer", "string", "boolean"]
@@ -20,7 +20,7 @@ class FunctionDef(BaseModel):
     name: str = Field(min_length=1)
     description: str
     parameters: dict[str, ParameterSpec]
-    returns: dict[str, ParameterSpec] | None = None
+    returns: dict[str, JsonValue] | None = None
 
 
 class TestPrompt(BaseModel):
