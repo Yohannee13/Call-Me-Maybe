@@ -8,7 +8,7 @@ from pydantic import TypeAdapter, ValidationError, JsonValue
 from src.models import FunctionDef, TestPrompt
 
 
-def _read_json(path: Path) -> JsonValue:
+def read_json(path: Path) -> JsonValue:
     """Read a JSON file.
 
     Args:
@@ -64,7 +64,7 @@ def load_functions(path: Path) -> list[FunctionDef]:
     Raises:
         ValueError: If the file is unusable, empty or has duplicate names.
     """
-    data = _read_json(path)
+    data = read_json(path)
     try:
         functions = TypeAdapter(list[FunctionDef]).validate_python(data)
     except ValidationError as error:
@@ -89,7 +89,7 @@ def load_prompts(path: Path) -> list[TestPrompt]:
     Raises:
         ValueError: if the file is unusable
     """
-    data = _read_json(path)
+    data = read_json(path)
     try:
         return TypeAdapter(list[TestPrompt]).validate_python(data)
     except ValidationError as error:
