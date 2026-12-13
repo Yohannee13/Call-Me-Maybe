@@ -1,3 +1,5 @@
+"""Parsing of the command line arguments of the program."""
+
 import argparse
 from pathlib import Path
 
