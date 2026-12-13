@@ -32,8 +32,11 @@ def main() -> int:
         return 1
     print(f"{compared} tokens compared, {len(different)} differ.")
     for token_id in different[:10]:
-        print(token_id, vocabulary.tokens[token_id],
-            repr(model.decode([token_id])))
+        print(
+            token_id,
+            vocabulary.tokens[token_id],
+            repr(model.decode([token_id]))
+        )
     return 1 if different else 0
 
 
