@@ -26,3 +26,6 @@ lint:
 lint-strict:
 	uv run flake8 . --extend-exclude=.venv,llm_sdk
 	uv run mypy . --strict
+
+check-vocab:
+	uv run python -m tools.check_vocabulary
