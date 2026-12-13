@@ -42,4 +42,4 @@ def parse_arguments(argv: list[str] | None = None) -> Arguments:
         "--output",
         default="data/output/function_calling_results.json",
     )
-    return Arguments(**vars(parser.parse_args(args)))
+    return Arguments(**vars(parser.parse_args(argv)))

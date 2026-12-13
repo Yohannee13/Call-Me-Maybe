@@ -24,22 +24,22 @@ def _read_json(path: Path) -> Any:
     try:
         with path.open(encoding="utf-8") as file:
             return json.load(file)
-        except OSError as error:
-            raise ValueError(f"cannot read {path}: {error.strerror}") from error
-        except UnicodeDecodeError as error:
-            raise ValueError(f"{path} is not utf-8 text") from error
-        except json.JSONDecodeError as error:
-            raise ValueError(
-                f"invalid JSON in {path}, line {error.lineno}, "
-                f"column {error.colno}: {error.msg}"
-            ) from error
-        except RecursionError as error:
-            raise ValueError(f"JSON in {path} is nested too deeply") from error
+    except OSError as error:
+        raise ValueError(f"cannot read {path}: {error.strerror}") from error
+    except UnicodeDecodeError as error:
+        raise ValueError(f"{path} is not utf-8 text") from error
+    except json.JSONDecodeError as error:
+        raise ValueError(
+            f"invalid JSON in {path}, line {error.lineno}, "
+            f"column {error.colno}: {error.msg}"
+        ) from error
+    except RecursionError as error:
+        raise ValueError(f"JSON in {path} is nested too deeply") from error
 
 
 def _describe(path: Path, error: ValidationError) -> str:
     """Turn a pydantic error into one readable line.
-    
+
     Args:
         path: File that failed validation.
         error: Error raised by pydantic.
@@ -90,7 +90,7 @@ def load_prompts(path: Path) -> list[TestPrompt]:
         ValueError: if the file is unusable
     """
     data = _read_json(path)
-        try:
-            return TypeAdapter(list[TestPrompt]).validate_python(data)
-        except ValidationError as error:
-            raise ValueError(_describe(path, error)) from error
+    try:
+        return TypeAdapter(list[TestPrompt]).validate_python(data)
+    except ValidationError as error:
+        raise ValueError(_describe(path, error)) from error
