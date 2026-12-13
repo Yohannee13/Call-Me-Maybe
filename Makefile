@@ -9,10 +9,10 @@ MYPY_FLAGS = --warn-return-any --warn-unused-ignores --ignore-missing-imports \
 install:
 	uv sync
 
-run: install
+run: 
 	uv run python -m src $(ARGS)
 
-debug: install
+debug:
 	uv run python -m pdb -m src $(ARGS)
 
 clean:
@@ -20,9 +20,9 @@ clean:
 		-o -name .pytest_cache \) -exec rm -rf {} +
 
 lint:
-	uv run flake8 .
+	uv run flake8 . --extend-exclude=.venv,llm_sdk
 	uv run mypy . $(MYPY_FLAGS)
 
 lint-strict:
-	uv run flake8 .
+	uv run flake8 . --extend-exclude=.venv,llm_sdk
 	uv run mypy . --strict
