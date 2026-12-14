@@ -79,5 +79,5 @@ class Decode(BaseModel):
             name for name, end in closed.items() if written.startswith(end)
         )
         target = closed[chosen] + b', "parameters": {'
-        ids.extend(self.encode(target[len(written) :].decode()))
+        ids.extend(self.encode(target[len(written):].decode()))
         return chosen
