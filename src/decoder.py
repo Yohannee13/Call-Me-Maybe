@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from src.vocabulary import Vocabulary
 
 
-class Decode(BaseModel):
+class Decoder(BaseModel):
     """Generate parts of a function call under constraints.
 
     Attributes:
