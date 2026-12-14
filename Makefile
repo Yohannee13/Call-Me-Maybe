@@ -29,3 +29,6 @@ lint-strict:
 
 check-vocab:
 	uv run python -m tools.check_vocabulary
+
+try-names:
+	uv run python -m tools.try_names
