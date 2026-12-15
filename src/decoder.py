@@ -1,12 +1,47 @@
 """Constrained decoding: only let the model write valid output."""
 
 import json
+import re
 from collections.abc import Callable
+from typing import Any
 
 import numpy as np
-from pydantic import BaseModel
+from pydantic import BaseModel, PrivateAttr
 
+from src.models import FunctionDef, ParamType
 from src.vocabulary import Vocabulary
+
+ParamValue = bool | int | float | str
+
+_NUMBER_BYTES = frozenset(b"-0123456789.")
+_PARTIAL_NUMBER = re.compile(rb"-?(?:(?:0|[1-9][0-9]*)(?:\.[0-9]*)?)?")
+_FULL_NUMBER = re.compile(rb"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?")
+_PARTIAL_INTEGER = re.compile(rb"-?(?:0|[1-9][0-9]*)?")
+_FULL_INTEGER = re.compile(rb"-?(?:0|[1-9][0-9]*)")
+MAX_NUMBER_TOKENS = 32
+
+
+def _numeric_tokens(vocabulary: Vocabulary) -> list[tuple[int, bytes, bytes]]:
+    """List the tokens that can appear while writing a number.
+
+    Args:
+        vocabulary: Bytes written by each token ID.
+
+    Returns:
+        For each usable token: its ID, its number part (digits, -, .)
+        and its tail (what starts at the first comma or brace).
+    """
+    result: list[tuple[int, bytes, bytes]] = []
+    for token_id, raw in vocabulary.tokens.items():
+        cut = len(raw)
+        for index, byte in enumerate(raw):
+            if byte in b",}":
+                cut = index
+                break
+        head, tail = raw[:cut], raw[cut:]
+        if raw and all(byte in _NUMBER_BYTES for byte in head):
+            result.append((token_id, head, tail))
+    return result
 
 
 class Decoder(BaseModel):
