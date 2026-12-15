@@ -139,3 +139,43 @@ class Decoder(BaseModel):
             ids, list(closed.values()), b', "parameters": {'
         )
         return next(name for name, value in closed.items() if value == end)
+
+    def _choose_number(
+        self, ids: list[int], is_integer: bool, after: bytes
+    ) -> bytes:
+        """Let the model write a number.
+
+        Args:
+            ids: Context tokens. The number and the start of the syntax
+                that follows it are appended.
+            is_integer: True if no fractional part is allowed.
+            after: Syntax that must follow the number.
+
+        Returns:
+            The text of the number.
+
+        Raises:
+            ValueError: If the number is too long.
+        """
+        partial = _PARTIAL_INTEGER if is_integer else _PARTIAL_NUMBER
+        full = _FULL_INTEGER if is_integer else _FULL_NUMBER
+        written = b""
+        for _ in range(MAX_NUMBER_TOKENS):
+            allowed = []
+            for token_id, head, tail in self._numeric:
+                text = written + head
+                if not partial.fullmatch(text):
+                    continue
+                if tail and not (full.fullmatch(text) and after.startswith(tail)):
+                    continue
+                allowed.append(token_id)
+            best_token_id = self._pick(ids, allowed)
+            ids.append(best_token_id)
+            _, head, tail = next(
+                item for item in self._numeric if item[0] == token_id
+            )
+            written += head
+            if tail:
+                ids.extend(self.encode(after[len(tail):].decode()))
+                return written
+        raise ValueError("number is too long")
