@@ -205,3 +205,32 @@ class Decoder(BaseModel):
             return end == b"true"
         raise ValueError("string values are not supported yet")
 
+    def fill_parameters(
+        self, ids: list[int], function: FunctionDef
+    ) -> dict[str, ParamValue]:
+        """Write all the parameters of a function.
+
+        Args:
+            ids: Context tokens, ending right after the
+                opening brace of parameters.
+            function: The chosen function.
+
+        Returns:
+            The value of each parameter.
+        """
+        keys = list(function.parameters)
+        if not keys:
+            ids.extend(self.encode("}}"))
+            return {}
+        ids.extend(self.encode(json.dumps(keys[0], ensure_ascii=False) + ": "))
+        values: dict[str, ParamValue] = {}
+        for index, key in enumerate(keys):
+            if index + 1 < len(keys):
+                follow = json.dumps(keys[index + 1], ensure_ascii=False)
+                after = f", {follow}: ".encode()
+            else:
+                after = b"}}"
+            values[key] = self._value(
+                ids, function.parameters[key].type, after
+            )
+        return values
