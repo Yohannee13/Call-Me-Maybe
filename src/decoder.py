@@ -83,6 +83,43 @@ class Decoder(BaseModel):
         masked[allowed] = scores[allowed]
         return int(np.argmax(masked))
 
+    def _choose_literal(
+        self, ids: list[int], ends: list[bytes], after: bytes
+    ) -> bytes:
+        """Let the model write one of several fixed texts.
+
+        Args:
+            ids: Context tokens. The chosen text and the start of the syntax
+                that follows it are appended.
+            ends: Texts the model may write.
+            after: syntax that must follow the chosen text.
+
+        Returns:
+            The text that was chosen.
+        """
+        targets = [end + after for end in ends]
+        written = b""
+        while not any(written.startswith(end) for end in ends):
+            start = len(written)
+            valid = {
+                target[start:stop]
+                for target in targets
+                if target.startswith(written)
+                for stop in range(start + 1, len(target) + 1)
+            }
+            allowed = [
+                token_id
+                for token_id, raw in self.vocabulary.tokens.items()
+                if raw in valid
+            ]
+            best_token_id = self._pick(ids, allowed)
+            ids.append(best_token_id)
+            written += self.vocabulary.tokens[best_token_id]
+        chosen = next(end for end in ends if written.startswith(end))
+        rest = (chosen + after)[len(written):]
+        ids.extend(self.encode(rest.decode()))
+        return chosen
+
     def choose_name(self, ids: list[int], names: list[str]) -> str:
         """Let the model write one of the function names.
 
