@@ -179,3 +179,29 @@ class Decoder(BaseModel):
                 ids.extend(self.encode(after[len(tail):].decode()))
                 return written
         raise ValueError("number is too long")
+
+    def _value(
+        self, ids: list[int], kind: ParamType, after: bytes
+    ) -> ParamValue:
+        """Let the model write one value.
+
+        Args:
+            ids: Context tokens.
+            kind: Declared type of the value.
+            after: Syntax that must follow the value.
+
+        Returns:
+            The value.
+
+        Raises:
+            ValueError: If the type is not supported yet.
+        """
+        if kind == "number":
+            return float(self._choose_number(ids, False, after))
+        if kind == "integer":
+            return int(self._choose_number(ids, True, after))
+        if kind == "boolean":
+            end = self._choose_literal(ids, [b"true", b"false"], after)
+            return end == b"true"
+        raise ValueError("string values are not supported yet")
+
