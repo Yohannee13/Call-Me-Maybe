@@ -135,22 +135,7 @@ class Decoder(BaseModel):
             name: json.dumps(name, ensure_ascii=False)[1:].encode()
             for name in names
         }
-        targets = [end + b', "parameters": {' for end in closed.values()]
-        written = b""
-        while not any(written.startswith(end) for end in closed.values()):
-            start = len(written)
-            valid = {
-                target[start:stop]
-                for target in targets
-                if target.startswith(written)
-                for stop in range(start + 1, len(target) + 1)
-            }
-            token_id = self._best_token(ids, valid)
-            ids.append(token_id)
-            written += self.vocabulary.tokens[token_id]
-        chosen = next(
-            name for name, end in closed.items() if written.startswith(end)
+        end = self._choose_literal(
+            ids, list(closed.values()), b', "parameters": {'
         )
-        target = closed[chosen] + b', "parameters": {'
-        ids.extend(self.encode(target[len(written):].decode()))
-        return chosen
+        return next(name for name, value in closed.items() if value == end)
