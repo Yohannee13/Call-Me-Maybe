@@ -56,8 +56,13 @@ class Decoder(BaseModel):
     vocabulary: Vocabulary
     logits: Callable[[list[int]], list[float]]
     encode: Callable[[str], list[int]]
+    _numeric: list[tuple[int, bytes, bytes]] = PrivateAttr(default_factory=list)
 
-    def _best_token(self, ids: list[int], valid: set[bytes]) -> int:
+    def model_post_init(self, __context: Any) -> None:
+        """Prepare the number tokens once."""
+        self._numeric = _numeric_tokens(self.vocabulary)
+
+    def _pick(self, ids: list[int], allowed: list[int]) -> int:
         """Pick the highest scoring token among the valid ones.
 
         Args:
@@ -71,11 +76,7 @@ class Decoder(BaseModel):
             ValueError: If no token is allowed.
         """
         scores = np.asarray(self.logits(ids), dtype=np.float64)
-        allowed = [
-            token_id
-            for token_id, raw in self.vocabulary.tokens.items()
-            if raw in valid and token_id < len(scores)
-        ]
+        allowed = [token_id for token_id in allowed if token_id < len(scores)]
         if not allowed:
             raise ValueError("no token can continue this output")
         masked = np.full(len(scores), -np.inf)
