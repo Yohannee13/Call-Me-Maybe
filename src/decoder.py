@@ -172,7 +172,7 @@ class Decoder(BaseModel):
             best_token_id = self._pick(ids, allowed)
             ids.append(best_token_id)
             _, head, tail = next(
-                item for item in self._numeric if item[0] == token_id
+                item for item in self._numeric if item[0] == best_token_id
             )
             written += head
             if tail:
