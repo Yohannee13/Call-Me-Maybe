@@ -67,7 +67,7 @@ class Decoder(BaseModel):
 
         Args:
             ids: tokens read and written so far.
-            valid: byte strings a token is allowed to write.
+            allowed: byte strings a token is allowed to write.
 
         Returns:
             The chosen token ID.
