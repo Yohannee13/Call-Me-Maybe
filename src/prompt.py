@@ -22,7 +22,8 @@ def build_context(functions: list[FunctionDef], request: str) -> str:
             for name, spec in function.parameters.items()
         )
         lines.append(
-            f"- {function.name}({parameters}): {function.description}"
+            f"- {function.name}({parameters}): "
+            f"{json.dumps(function.description, ensure_ascii=False)}"
         )
     lines.append(f"Request: {json.dumps(request, ensure_ascii=False)}")
     lines.append('Call: {"name": "')
