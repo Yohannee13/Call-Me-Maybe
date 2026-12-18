@@ -56,7 +56,8 @@ class Decoder(BaseModel):
     vocabulary: Vocabulary
     logits: Callable[[list[int]], list[float]]
     encode: Callable[[str], list[int]]
-    _numeric: list[tuple[int, bytes, bytes]] = PrivateAttr(default_factory=list)
+    _numeric: list[tuple[int, bytes, bytes]] = PrivateAttr(
+        default_factory=list)
 
     def model_post_init(self, __context: Any) -> None:
         """Prepare the number tokens once."""
@@ -136,8 +137,7 @@ class Decoder(BaseModel):
             for name in names
         }
         end = self._choose_literal(
-            ids, list(closed.values()), b', "parameters": {'
-        )
+            ids, list(closed.values()), b', "parameters": {')
         return next(name for name, value in closed.items() if value == end)
 
     def _choose_number(
@@ -166,7 +166,12 @@ class Decoder(BaseModel):
                 text = written + head
                 if not partial.fullmatch(text):
                     continue
-                if tail and not (full.fullmatch(text) and after.startswith(tail)):
+                if (
+                    tail
+                    and not (
+                        full.fullmatch(text) and after.startswith(tail)
+                        )
+                ):
                     continue
                 allowed.append(token_id)
             best_token_id = self._pick(ids, allowed)
@@ -231,6 +236,5 @@ class Decoder(BaseModel):
             else:
                 after = b"}}"
             values[key] = self._value(
-                ids, function.parameters[key].type, after
-            )
+                ids, function.parameters[key].type, after)
         return values

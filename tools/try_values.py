@@ -18,7 +18,8 @@ def main() -> int:
         The process exit status.
     """
     try:
-        functions = load_functions(Path("data/input/functions_definition.json"))
+        functions = load_functions(
+            Path("data/input/functions_definition.json"))
         prompts = load_prompts(Path("data/input/function_calling_tests.json"))
         model = Small_LLM_Model()
 
