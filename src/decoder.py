@@ -347,14 +347,19 @@ class Decoder(BaseModel):
         if not keys:
             ids.extend(self.encode("}}"))
             return {}
-        ids.extend(self.encode(json.dumps(keys[0], ensure_ascii=False) + ": "))
+
+        def opening(key: str) -> str:
+            """Write a key, its colon and the quote (if it's a string value.)"""
+            quote = '"' if function.parameters[key].type == "string" else ""
+            return f"{json.dumps(key, ensure_ascii=False)}: {quote}"
+
+        ids.extend(self.encode(opening(keys[0])))
         values: dict[str, ParamValue] = {}
         for index, key in enumerate(keys):
             if index + 1 < len(keys):
-                follow = json.dumps(keys[index + 1], ensure_ascii=False)
-                after = f", {follow}: ".encode()
+                after = f", {opening(keys[index + 1])}: ".encode()
             else:
                 after = b"}}"
             values[key] = self._value(
-                ids, function.parameters[key].type, after)
+                ids, function.parameters[key].type, after, str_limit)
         return values
