@@ -312,6 +312,7 @@ class Decoder(BaseModel):
             ids: Context tokens.
             kind: Declared type of the value.
             after: Syntax that must follow the value.
+            limit: Maximum number of tokens of a string.
 
         Returns:
             The value.
