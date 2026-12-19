@@ -37,7 +37,8 @@ def main() -> int:
             ids = encode(build_context(functions, item.prompt))
             name = decoder.choose_name(ids, list(by_name))
             try:
-                values = decoder.fill_parameters(ids, by_name[name])
+                limit = len(encode(item.prompt)) + 16
+                values = decoder.fill_parameters(ids, by_name[name], limit)
                 print(f"{item.prompt!r} -> {name} {values}")
             except ValueError as error:
                 print(f"{item.prompt!r} -> {name} ({error})")
