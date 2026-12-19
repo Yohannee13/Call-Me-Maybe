@@ -263,7 +263,7 @@ class Decoder(BaseModel):
         raise ValueError("number is too long")
 
     def _choose_string(
-        self, ids: list[int], after: bytes, limit: int
+        self, ids: list[int], after: bytes, str_limit: int
     ) -> str:
         """Let the model write the content of a string.
 
@@ -272,7 +272,7 @@ class Decoder(BaseModel):
                 The content, the closing quote and the start of the syntax
                 that follows are appended.
             after: Syntax that must follow the closing quote.
-            limit: Maximum number of tokens.
+            str_limit: Maximum number of tokens of a string.
 
         Returns:
             The decoded string.
@@ -282,7 +282,7 @@ class Decoder(BaseModel):
         """
         written = b""
         state = CLEAN
-        for _ in range(limit):
+        for _ in range(str_limit):
             steps = (
                 self._from_clean if state == CLEAN
                 else self._string_steps(state)
@@ -304,7 +304,7 @@ class Decoder(BaseModel):
         raise ValueError("string is too long")
 
     def _value(
-        self, ids: list[int], kind: ParamType, after: bytes, limit: int
+        self, ids: list[int], kind: ParamType, after: bytes, str_limit: int
     ) -> ParamValue:
         """Let the model write one value.
 
@@ -312,7 +312,7 @@ class Decoder(BaseModel):
             ids: Context tokens.
             kind: Declared type of the value.
             after: Syntax that must follow the value.
-            limit: Maximum number of tokens of a string.
+            str_limit: Maximum number of tokens of a string value
 
         Returns:
             The value.
@@ -327,10 +327,10 @@ class Decoder(BaseModel):
         if kind == "boolean":
             end = self._choose_literal(ids, [b"true", b"false"], after)
             return end == b"true"
-        return self._choose_string(ids, after, limit)
+        return self._choose_string(ids, after, str_limit)
 
     def fill_parameters(
-        self, ids: list[int], function: FunctionDef
+        self, ids: list[int], function: FunctionDef, str_limit: int
     ) -> dict[str, ParamValue]:
         """Write all the parameters of a function.
 
@@ -338,6 +338,7 @@ class Decoder(BaseModel):
             ids: Context tokens, ending right after the
                 opening brace of parameters.
             function: The chosen function.
+            str_limit: Maximum number of tokens in a string.
 
         Returns:
             The value of each parameter.
