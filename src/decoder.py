@@ -75,7 +75,7 @@ def _walk(raw: bytes, state: StringState) -> StringStep | None:
             if lead is None:
                 return None
             pending, low, high = lead
-        return (backslash, pending, low, high), raw, None
+    return (backslash, pending, low, high), raw, None
 
 
 def _numeric_tokens(vocabulary: Vocabulary) -> list[tuple[int, bytes, bytes]]:
@@ -115,10 +115,30 @@ class Decoder(BaseModel):
     encode: Callable[[str], list[int]]
     _numeric: list[tuple[int, bytes, bytes]] = PrivateAttr(
         default_factory=list)
+    _from_clean: dict[int, StringStep] = PrivateAttr(
+        default_factory=dict
+    )
 
     def model_post_init(self, __context: Any) -> None:
-        """Prepare the number tokens once."""
+        """Prepare the number and string tokens once."""
         self._numeric = _numeric_tokens(self.vocabulary)
+        self._from_clean = self._string_steps(CLEAN)
+
+    def _string_steps(self, state: StringState) -> dict[int, StringStep]:
+        """List what every token can do inside a string.
+
+        Args:
+            state: Parser state before the token.
+
+        Returns:
+            The step of each token that keep the string valid.
+        """
+        steps: dict[int, StringStep] = {}
+        for token_id, raw in self.vocabulary.tokens.items():
+            step = _walk(raw, state) if raw else None
+            if step is not None:
+                steps[token_id] = step
+        return steps
 
     def _pick(self, ids: list[int], allowed: list[int]) -> int:
         """Pick the highest scoring token among the valid ones.
