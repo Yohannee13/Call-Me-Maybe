@@ -1,10 +1,14 @@
 """Run the whole program: read, generate, validate and write."""
 
 import json
+import sys
+import time
 
 from pathlib import Path
 
+from src.cli import Arguments
 from src.decoder import Decoder
+from src.loader import load_functions, load_prompts
 from src.models import FunctionCall, FunctionDef
 from src.prompt import build_context
 from src.vocabulary import load_vocabulary
@@ -47,6 +51,9 @@ def generate_call(
 
     Returns:
         The validated function call.
+
+    Raises:
+        ValueError: If no valid call could be produced.
     """
     by_name = {function.name: function for function in functions}
     ids = decoder.encode(build_context(functions, prompt))
@@ -76,3 +83,35 @@ def write_results(path: Path, calls: list[FunctionCall]) -> None:
             file.write("\n")
     except OSError as error:
         raise ValueError(f"cannot write {path}: {error.strerror}") from error
+
+
+def run(arguments: Arguments) -> int:
+    """Process every prompt and write the output file.
+
+    Args:
+        arguments: Paths given on the command line.
+
+    Returns:
+        The process exit status.
+    """
+    functions = load_functions(arguments.functions_definition)
+    prompts = load_prompts(arguments.input)
+    decoder = build_decoder()
+    calls: list[FunctionCall] = []
+    start = time.monotonic()
+    for index, item in enumerate(prompts, 1):
+        label = f"[{index}/{len(prompts)}]"
+        try:
+            call = generate_call(decoder, functions, item.prompt)
+        except ValueError as error:
+            print(f"{label} skipped: {error}", file=sys.stderr)
+            continue
+        calls.append(call)
+        print(f"{label} {call.name} {call.parameters}")
+    write_results(arguments.output, calls)
+    seconds = time.monotonic() - start
+    print(
+        f"{len(calls)}/{len(prompts)} calls written to "
+        f"{arguments.output} in {seconds:.1f} seconds"
+    )
+    return 0
