@@ -9,13 +9,24 @@ ParamType = Literal["number", "integer", "string", "boolean"]
 
 
 class ParameterSpec(BaseModel):
-    """Type of one function parameter."""
+    """Type of one function parameter.
+
+    Attributes:
+        type: The type of the parameter.
+    """
 
     type: ParamType
 
 
 class FunctionDef(BaseModel):
-    """One function the model can call."""
+    """One function the model can call.
+
+    Attributes:
+        name: The function's name.
+        description: The function's purpose.
+        parameters: The function's arguments.
+        returns: The function's return value.
+    """
 
     name: str = Field(min_length=1)
     description: str
@@ -24,13 +35,23 @@ class FunctionDef(BaseModel):
 
 
 class TestPrompt(BaseModel):
-    """One natural language request."""
+    """One natural language request.
+
+    Attributes:
+        prompt: The request to be sent to the model.
+    """
 
     prompt: str
 
 
 class FunctionCall(BaseModel):
-    """One entry of the output file."""
+    """One entry of the output file.
+
+    Attributes:
+        prompt: The request sent to the model.
+        name: The chosen function's name.
+        parameters: The arguments took and used by the function.
+    """
 
     prompt: str
     name: str
