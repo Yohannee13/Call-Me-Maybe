@@ -262,8 +262,49 @@ class Decoder(BaseModel):
                 return written
         raise ValueError("number is too long")
 
+    def _choose_string(
+        self, ids: list[int], after: bytes, limit: int
+    ) -> str:
+        """Let the model write the content of a string.
+
+        Args:
+            ids: Context tokens, ending right after the opening quote.
+                The content, the closing quote and the start of the syntax
+                that follows are appended.
+            after: Syntax that must follow the closing quote.
+            limit: Maximum number of tokens.
+
+        Returns:
+            The decoded string.
+
+        Raises:
+            ValueError: If the string is too long.
+        """
+        written = b""
+        state = CLEAN
+        for _ in range(limit):
+            steps = (
+                self._from_clean if state == CLEAN
+                else self._string_steps(state)
+            )
+            allowed = {
+                token_id
+                for token_id, (_, _, tail) in steps.items()
+                if tail is None or after.startswith(tail)
+            }
+            best_token_id = self._pick(ids, allowed)
+            ids.append(best_token_id)
+            state, content, tail = steps[best_token_id]
+            written += content
+            if tail is not None:
+                ids.extend(self.encode(after[len(tail):].decode()))
+                text = json.loads(b'"' + written + b'"')
+                assert isinstance(text, str)
+                return text
+        raise ValueError("string is too long")
+
     def _value(
-        self, ids: list[int], kind: ParamType, after: bytes
+        self, ids: list[int], kind: ParamType, after: bytes, limit: int
     ) -> ParamValue:
         """Let the model write one value.
 
@@ -285,7 +326,7 @@ class Decoder(BaseModel):
         if kind == "boolean":
             end = self._choose_literal(ids, [b"true", b"false"], after)
             return end == b"true"
-        raise ValueError("string values are not supported yet")
+        return self._choose_string(ids, after, limit)
 
     def fill_parameters(
         self, ids: list[int], function: FunctionDef
