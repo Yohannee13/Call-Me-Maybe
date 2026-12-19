@@ -3,8 +3,7 @@
 import sys
 
 from src.cli import parse_arguments
-from src.loader import load_functions, load_prompts
-
+from src.pipeline import run
 
 def main() -> int:
     """Run the program.
@@ -13,10 +12,7 @@ def main() -> int:
         The process exit status.
     """
     try:
-        arguments = parse_arguments()
-        functions = load_functions(arguments.functions_definition)
-        prompts = load_prompts(arguments.input)
-        print(f"Loaded {len(functions)} functions, {len(prompts)} prompts.")
+        return run(parse_arguments())
     except KeyboardInterrupt:
         print("interrupted", file=sys.stderr)
         return 130
