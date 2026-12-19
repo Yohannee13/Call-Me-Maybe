@@ -316,9 +316,6 @@ class Decoder(BaseModel):
 
         Returns:
             The value.
-
-        Raises:
-            ValueError: If the type is not supported yet.
         """
         if kind == "number":
             return float(self._choose_number(ids, False, after))
