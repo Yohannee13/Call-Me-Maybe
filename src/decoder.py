@@ -20,6 +20,63 @@ _PARTIAL_INTEGER = re.compile(rb"-?(?:0|[1-9][0-9]*)?")
 _FULL_INTEGER = re.compile(rb"-?(?:0|[1-9][0-9]*)")
 MAX_NUMBER_TOKENS = 32
 
+# Parser state while a string is written: pending backslash, number of
+# continuation bytes still expected, and the range of the next one.
+StringState = tuple[bool, int, int, int]
+CLEAN: StringState = (False, 0, 0x80, 0xBF)
+# What a token can do inside a string: its new state, the content it adds,
+# and the bytes after the closing quote (None if the string stays open).
+StringStep = tuple[StringState, bytes, bytes | None]
+
+_ESCAPES = frozenset(b'"\\/bfnrt')
+_UTF8_LEADS: dict[int, tuple[int, int, int]] = {
+    **{byte: (1, 0x80, 0xBF) for byte in range(0xC2, 0xE0)},
+    0xE0: (2, 0xA0, 0xBF),
+    **{byte: (2, 0x80, 0xBF) for byte in range(0xE1, 0xED)},
+    0xED: (2, 0x80, 0x9F),
+    0xEE: (2, 0x80, 0xBF),
+    0xEF: (2, 0x80, 0xBF),
+    0xF0: (3, 0x90, 0xBF),
+    **{byte: (3, 0x80, 0xBF) for byte in range(0xF1, 0xF4)},
+    0xF4: (3, 0x80, 0x8F),
+}
+
+
+def _walk(raw: bytes, state: StringState) -> StringStep | None:
+    """Follow the bytes of a token inside a JSON string.
+
+    Args:
+        raw: Bytes written by the token.
+        state: Parser state before the token.
+
+    Returns:
+        The new state, the content added and the bytes after the closing quote,
+        or None it the token would make the string invalid.
+    """
+    backslash, pending, low, high = state
+    for index, byte in enumerate(raw):
+        if backslash:
+            if byte not in _ESCAPES:
+                return None
+            backslash = False
+        elif pending:
+            if not low <= byte <= high:
+                return None
+            pending -= 1
+            low, high = 0x80, 0xBF
+        elif byte == 0x22: # "
+            return CLEAN, raw[:index], raw[index + 1:]
+        elif byte == 0x5c: # \
+            backslash = True
+        elif byte < 0x20: # " "
+            return None
+        elif byte >= 0x80:
+            lead = _UTF8_LEADS.get(byte)
+            if lead is None:
+                return None
+            pending, low, high = lead
+        return (backslash, pending, low, high), raw, None
+
 
 def _numeric_tokens(vocabulary: Vocabulary) -> list[tuple[int, bytes, bytes]]:
     """List the tokens that can appear while writing a number.
