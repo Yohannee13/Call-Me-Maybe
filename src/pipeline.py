@@ -10,7 +10,7 @@ from src.cli import Arguments
 from src.decoder import Decoder
 from src.loader import load_functions, load_prompts
 from src.models import FunctionCall, FunctionDef
-from src.prompt import build_context
+from src.prompt import DEFAULT_STYLE, build_context
 from src.vocabulary import load_vocabulary
 
 EXTRA_STRING_TOKENS = 16
@@ -40,7 +40,8 @@ def build_decoder() -> Decoder:
 
 
 def generate_call(
-    decoder: Decoder, functions: list[FunctionDef], prompt: str
+    decoder: Decoder, functions: list[FunctionDef], prompt: str,
+    style: str = DEFAULT_STYLE
 ) -> FunctionCall:
     """Turn one request into a function call.
 
@@ -56,7 +57,7 @@ def generate_call(
         ValueError: If no valid call could be produced.
     """
     by_name = {function.name: function for function in functions}
-    ids = decoder.encode(build_context(functions, prompt))
+    ids = decoder.encode(build_context(functions, prompt, style))
     name = decoder.choose_name(ids, list(by_name))
     str_limit = len(decoder.encode(prompt)) + EXTRA_STRING_TOKENS
     values = decoder.fill_parameters(ids, by_name[name], str_limit)
