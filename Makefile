@@ -1,4 +1,4 @@
-.PHONY: install run debug clean lint lint-strict check-vocab try-names try-values
+.PHONY: install run debug clean lint lint-strict check-vocab try-names try-values test evaluate
 
 export UV_CACHE_DIR = $(HOME)/goinfre/.cache/uv
 export HF_HOME = $(HOME)/goinfre/.cache/huggingface
@@ -35,3 +35,12 @@ try-names:
 
 try-values:
 	uv run python -m tools.try_values
+
+test:
+	uv run pytest
+
+evaluate:
+	uv run python -m tools.evaluate $(STYLES)
+
+validate:
+	uv run python -m tools.validate_output
