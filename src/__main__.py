@@ -5,6 +5,7 @@ import sys
 from src.cli import parse_arguments
 from src.pipeline import run
 
+
 def main() -> int:
     """Run the program.
 

@@ -64,11 +64,11 @@ def _walk(raw: bytes, state: StringState) -> StringStep | None:
                 return None
             pending -= 1
             low, high = 0x80, 0xBF
-        elif byte == 0x22: # "
+        elif byte == 0x22:  # "
             return CLEAN, raw[:index], raw[index + 1:]
-        elif byte == 0x5c: # \
+        elif byte == 0x5c:  # \
             backslash = True
-        elif byte < 0x20: # " "
+        elif byte < 0x20:  # " "
             return None
         elif byte >= 0x80:
             lead = _UTF8_LEADS.get(byte)
@@ -287,11 +287,11 @@ class Decoder(BaseModel):
                 self._from_clean if state == CLEAN
                 else self._string_steps(state)
             )
-            allowed = {
+            allowed = [
                 token_id
                 for token_id, (_, _, tail) in steps.items()
                 if tail is None or after.startswith(tail)
-            }
+            ]
             best_token_id = self._pick(ids, allowed)
             ids.append(best_token_id)
             state, content, tail = steps[best_token_id]
@@ -346,7 +346,7 @@ class Decoder(BaseModel):
             return {}
 
         def opening(key: str) -> str:
-            """Write a key, its colon and the quote (if it's a string value.)"""
+            """Write a key, its colon and the quote if it's a string value."""
             quote = '"' if function.parameters[key].type == "string" else ""
             return f"{json.dumps(key, ensure_ascii=False)}: {quote}"
 
