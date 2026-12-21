@@ -348,13 +348,13 @@ class Decoder(BaseModel):
         def opening(key: str) -> str:
             """Write a key, its colon and the quote if it's a string value."""
             quote = '"' if function.parameters[key].type == "string" else ""
-            return f"{json.dumps(key, ensure_ascii=False)}: {quote}"
+            return f"{json.dumps(key, ensure_ascii=False)}:{quote}"
 
         ids.extend(self.encode(opening(keys[0])))
         values: dict[str, ParamValue] = {}
         for index, key in enumerate(keys):
             if index + 1 < len(keys):
-                after = f", {opening(keys[index + 1])}: ".encode()
+                after = f", {opening(keys[index + 1])}".encode()
             else:
                 after = b"}}"
             values[key] = self._value(
