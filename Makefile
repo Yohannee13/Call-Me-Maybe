@@ -1,4 +1,5 @@
-.PHONY: install run debug clean lint lint-strict check-vocab try-names try-values test evaluate
+.PHONY: install run debug clean lint lint-strict check-vocab try-names \
+        try-values test validate evaluate
 
 export UV_CACHE_DIR = $(HOME)/goinfre/.cache/uv
 export HF_HOME = $(HOME)/goinfre/.cache/huggingface
