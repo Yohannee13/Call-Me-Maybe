@@ -324,7 +324,11 @@ class Decoder(BaseModel):
         if kind == "boolean":
             end = self._choose_literal(ids, [b"true", b"false"], after)
             return end == b"true"
-        return self._choose_string(ids, after, str_limit)
+        if kind == "string":
+            return self._choose_string(ids, after, str_limit)
+        raise ValueError(
+            "Types other than number, integer, "
+            "boolean and string not supported yet")
 
     def fill_parameters(
         self, ids: list[int], function: FunctionDef, str_limit: int
