@@ -27,7 +27,7 @@ def read_json(path: Path) -> JsonValue:
     except OSError as error:
         raise ValueError(f"cannot read {path}: {error.strerror}") from error
     except UnicodeDecodeError as error:
-        raise ValueError(f"{path} is not utf-8 text") from error
+        raise ValueError(f"{path} is not UTF-8 text") from error
     except json.JSONDecodeError as error:
         raise ValueError(
             f"invalid JSON in {path}, line {error.lineno}, "
