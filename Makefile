@@ -44,4 +44,4 @@ evaluate:
 	uv run python -m tools.evaluate $(STYLES)
 
 validate:
-	uv run python -m tools.validate_output
+	uv run python -m tools.validate_output $(ARGS)
