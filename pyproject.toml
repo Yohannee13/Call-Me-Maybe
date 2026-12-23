@@ -21,11 +21,12 @@ llm-sdk = { path = "llm_sdk" }
 
 [tool.mypy]
 exclude = ["^llm_sdk/"]
-mypy_path = ["llm_sdk", "tests"]
+mypy_path = "llm_sdk"
+
 [[tool.mypy.overrides]]
 module = "llm_sdk"
 follow_imports = "silent"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-testpath = ["tests"]
+testpaths = ["tests"]
