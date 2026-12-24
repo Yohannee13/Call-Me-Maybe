@@ -163,8 +163,6 @@ prompts written separately.
 - **A bug found by the tests**: a stray `: ` added to the text shown to the
   model did not break the output, but it corrupted the model's context. The
   exact-bytes tests found it.
-- **Strict JSON escapes blocked regular expressions**: `\d` was refused and
-  `\b` became a backspace.
 - **Negative numbers.** The tokenizer writes ` -` as one token, so forcing a
   space and then asking for `-` was unnatural for the model. The space is now part of the model's first token.
 - **Dependencies and disk space**: `torch` is large, so the caches go to
