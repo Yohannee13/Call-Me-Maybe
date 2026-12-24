@@ -1,6 +1,7 @@
 """Run the whole program: read, generate, validate and write."""
 
 import json
+import os
 import sys
 import time
 
@@ -104,12 +105,12 @@ def run(arguments: Arguments) -> int:
         label = f"[{index}/{len(prompts)}]"
         try:
             call = generate_call(decoder, functions, item.prompt)
+            calls.append(call)
+            write_results(arguments.output, calls)
+            print(f"{label} {call.name} {call.parameters}")
         except ValueError as error:
             print(f"{label} skipped: {error}", file=sys.stderr)
             continue
-        calls.append(call)
-        print(f"{label} {call.name} {call.parameters}")
-    write_results(arguments.output, calls)
     seconds = time.monotonic() - start
     print(
         f"{len(calls)}/{len(prompts)} calls written to "
