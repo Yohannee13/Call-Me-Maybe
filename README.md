@@ -107,7 +107,7 @@ backslash is pending, and how many UTF-8 continuation bytes are still
 expected (with the exact allowed range of the next one). Control characters are
 refused. An unescaped quote closes the string, only if nothing is pending and
 the bytes after the quote are the start of the expected syntax. Only `\\`,
-`\"`, `\/`, `\n`, `\t` and `\r` are read as escapes; any other backslash is
+`\"`, `\/`, `\n`, `\t` , `\b`, `\f` and `\r` are read as escapes; any other backslash is
 kept as a literal backslash, so that a regular expression like `\d+` can be
 written as usual. The token table for the start of a string is computed once.
 
@@ -149,8 +149,8 @@ prompts written separately.
 
 | Style | Provided (11) | Held out (9) | Time for 20 prompts |
 | --- | --- | --- | --- |
-| plain | TODO | TODO | TODO |
-| chat | TODO | TODO | TODO |
+| plain | 11 | 8 | 179s |
+| chat | 11 | 9 | 266 |
 
 ## Challenges faced
 
@@ -186,6 +186,7 @@ prompts written separately.
 
 ## Example usage
 
+- Plain:
 ```bash
 $ make run
 [1/11] fn_add_numbers {'a': 2.0, 'b': 3.0}
@@ -193,7 +194,20 @@ $ make run
 11/11 calls written to data/output/function_calling_results.json in 87.7 s
 ```
 
-Content of the output file:
+- With Arguments:
+```bash
+$  make run ARGS="--functions_definition {functions_definition_filepath} --input {prompts_filepath} --output {output_directory_filepath}"
+
+```
+```bash
+$  make run ARGS="--functions_definition data/input/functions_definition_hard_version.json --input data/input/function_calling_tests_hard_version.json --output data/output/function_calling_results.json"
+[1/25] fn_add_numbers {'a': -42.5, 'b': 17.333}
+...
+[25/25] fn_schedule_event {'title': 'Backup\\Restore Job', 'hour': 0, 'is_recurring': False}
+25/25 calls written to data/output/function_calling_results.json in 514.1 seconds
+```
+
+- Content of the output file:
 
 ```json
 [
@@ -215,14 +229,22 @@ Content of the output file:
 ]
 ```
 
+- Output validation:
+
+```bash
+$  make validate ARGS="data/input/functions_definition_hard_version.json data/output/function_calling_results.json"
+uv run python -m tools.validate_output data/input/functions_definition_hard_version.json data/output/function_calling_results.json
+25 entries checked, 0 problems
+```
+
 ## Resources
 
 - Subject of the project, `call me maybe` (version 1.5).
-- Radford et al., *Language Models are Unsupervised Multitask Learners* (the
-  byte-level alphabet used by the vocabulary).
 - Willard and Louf, *Efficient Guided Generation for Large Language Models*
-  (constrained decoding as a mask on the scores).
+  (constrained decoding as a mask on the scores). [Click here](https://arxiv.org/html/2307.09702v4)
 - RFC 8259 (JSON), pydantic and uv documentation.
+- [Andrej Karpathy youtube's channel](https://www.youtube.com/@AndrejKarpathy)
+- [Controlling your LLM: Deep dive into Constrained Generation](https://medium.com/@docherty/controlling-your-llm-deep-dive-into-constrained-generation-1e561c736a20)
 
 **Use of AI.** Claude (Anthropic) was used as a tutor and reviewer: to discuss
 the design stage by stage, to write the tests
