@@ -1,7 +1,6 @@
 """Run the whole program: read, generate, validate and write."""
 
 import json
-import os
 import sys
 import time
 
