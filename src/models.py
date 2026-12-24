@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, JsonValue
+from pydantic import BaseModel, Field, JsonValue, ConfigDict
 from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
 
 ParamType = Literal["number", "integer", "string", "boolean"]
@@ -14,6 +14,7 @@ class ParameterSpec(BaseModel):
     Attributes:
         type: The type of the parameter.
     """
+    model_config = ConfigDict(extra="forbid")
 
     type: ParamType
 
@@ -27,6 +28,7 @@ class FunctionDef(BaseModel):
         parameters: The function's arguments.
         returns: The function's return value.
     """
+    model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1)
     description: str
@@ -40,6 +42,7 @@ class TestPrompt(BaseModel):
     Attributes:
         prompt: The request to be sent to the model.
     """
+    model_config = ConfigDict(extra="forbid")
 
     prompt: str
 
@@ -52,7 +55,6 @@ class FunctionCall(BaseModel):
         name: The chosen function's name.
         parameters: The arguments took and used by the function.
     """
-
     prompt: str
     name: str
     parameters: dict[str, StrictBool | StrictFloat | StrictInt | StrictStr]

@@ -109,8 +109,9 @@ def run(arguments: Arguments) -> int:
             write_results(arguments.output, calls)
             print(f"{label} {call.name} {call.parameters}")
         except ValueError as error:
-            print(f"{label} skipped: {error}", file=sys.stderr)
-            continue
+            call_error = FunctionCall(prompt="Error", name="", parameters={})
+            calls.append(call_error)
+            print(f"{label}: {error}", file=sys.stderr)
     seconds = time.monotonic() - start
     print(
         f"{len(calls)}/{len(prompts)} calls written to "
