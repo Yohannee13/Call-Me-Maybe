@@ -10,7 +10,7 @@ MYPY_FLAGS = --warn-return-any --warn-unused-ignores --ignore-missing-imports \
 install:
 	uv sync
 
-run: 
+run:
 	uv run python -m src $(ARGS)
 
 debug:
@@ -31,10 +31,10 @@ lint-strict:
 check-vocab:
 	uv run python -m tools.check_vocabulary
 
-try-names:
+check-names:
 	uv run python -m tools.try_names
 
-try-values:
+check-values:
 	uv run python -m tools.try_values
 
 test:

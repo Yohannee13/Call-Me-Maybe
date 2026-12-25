@@ -57,6 +57,9 @@ All three options are optional and the values above are the defaults. With
 | `make clean` | Remove `__pycache__` and tool caches |
 | `make lint` | `flake8` and `mypy` with the required flags |
 | `make lint-strict` | `flake8` and `mypy --strict` |
+| `make check-vocab` | Check the correspondance with the model's vocabulary |
+| `make check-names` | Check if the model chooses the right name for the default prompts |
+| `make check-values` | Check if the model chooses the right parameters for default prompts |
 | `make test` | Run the `pytest` suite |
 | `make validate` | Check the output file against the definitions |
 | `make evaluate` | Compare prompt styles by running the produced calls |
@@ -162,7 +165,7 @@ construction. A test gives the decoder random scores and checks that the
 result is always valid, and the output is validated again with pydantic.
 
 **Speed.** The SDK has no cache, so each token requires a full pass over the
-context. To address that, we filter tokens according to whether they can be used to write a number, or how can this token affect the current state of a given string using `regular expressions`. This create an index made of a subset of tokens with *O(1)* check time instead. The first complete run on the 11 provided prompts took 87.7 seconds.
+context. To address that, we filter tokens according to whether they can be used to write a number; precompute how can this token affect the current state of a given string using `regular expressions`. This create an index made of a subset of tokens with *O(1)* check time instead of *O(N)*. The first complete run on the 11 provided prompts took 87.7 seconds.
 
 **Accuracy.** Measured with `make evaluate`, which runs the produced calls and
 compares their results with a reference call (so different but equivalent
@@ -216,11 +219,17 @@ $ make run
 
 - With Arguments:
 ```bash
-$  make run ARGS="--functions_definition {functions_definition_filepath} --input {prompts_filepath} --output {output_directory_filepath}"
+$  make run ARGS="\
+  --functions_definition {functions_definition_filepath} \
+  --input {prompts_filepath} \
+  --output {output_directory_filepath}"
 
 ```
 ```bash
-$  make run ARGS="--functions_definition data/input/functions_definition_hard_version.json --input data/input/function_calling_tests_hard_version.json --output data/output/function_calling_results.json"
+$  make run ARGS="\
+  --functions_definition data/input/functions_definition_hard_version.json \
+  --input data/input/function_calling_tests_hard_version.json \
+  --output data/output/function_calling_results.json"
 [1/25] fn_add_numbers {'a': -42.5, 'b': 17.333}
 ...
 [25/25] fn_schedule_event {'title': 'Backup\\Restore Job', 'hour': 0, 'is_recurring': False}
@@ -252,8 +261,12 @@ $  make run ARGS="--functions_definition data/input/functions_definition_hard
 - Output validation:
 
 ```bash
-$  make validate ARGS="data/input/functions_definition_hard_version.json data/output/function_calling_results.json"
-uv run python -m tools.validate_output data/input/functions_definition_hard_version.json data/output/function_calling_results.json
+$  make validate ARGS="\
+  data/input/functions_definition_hard_version.json \
+  data/output/function_calling_results.json"
+uv run python -m tools.validate_output \
+  data/input/functions_definition_hard_version.json \
+  data/output/function_calling_results.json
 25 entries checked, 0 problems
 ```
 
@@ -269,6 +282,8 @@ uv run python -m tools.validate_output data/input/functions_definition_hard_vers
 **Use of AI.** Claude (Anthropic) was used as a tutor and reviewer:
 - To discuss the design stage by stage
 - To write the tests which I then ran, read and corrected, to analyse test and evaluation output.
-- To explain the edge cases arising on byte-level comparison.
+- To correct my naming.
+- To establish the different styles of prompting.
+- To explain the edge cases arising on byte-level comparison and Unicode traps.
 - To pinpoint the valid combination of bytes with their ranges.
 - To draft this README.
