@@ -61,13 +61,18 @@ All three options are optional and the values above are the defaults. With
 | `make validate` | Check the output file against the definitions |
 | `make evaluate` | Compare prompt styles by running the produced calls |
 
-The Makefile stores the `uv` cache and the Hugging Face cache in `goinfre`
-when it exists (set `GOINFRE` to change it), and in `HOME` otherwise.
+Change the `UV_CACHE_DIR` and `HF_HOME` in the Makefile content to a valid
+storage location with enough space for downloading the
+needed packages and model file:
+```bash
+export UV_CACHE_DIR = $(HOME)/goinfre/.cache/uv
+export HF_HOME = $(HOME)/goinfre/.cache/huggingface
+```
 
 Errors in the input files (missing file, invalid JSON, wrong structure) are
 reported with a clear message and exit status 1. A prompt for which no valid
-call can be produced is reported and skipped, and the others are still
-processed.
+call can be produced is reported and added as follows:
+`call_error = FunctionCall(prompt="Error", name="", parameters={})`
 
 ## Algorithm explanation
 
@@ -129,7 +134,7 @@ After the first continuation byte is validated, any remaining bytes reset to
 the standard `0x80`–`0xBF` range.
 
 **Limits.** A number may take at most 32 tokens and a string at most the
-prompt's token count plus 16. Beyond that, the prompt is reported and skipped.
+prompt's token count plus 16. Beyond that, the prompt is reported.
 
 ## Design decisions
 
