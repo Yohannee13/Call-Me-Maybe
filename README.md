@@ -111,6 +111,23 @@ the bytes after the quote are the start of the expected syntax. Only `\\`,
 kept as a literal backslash, so that a regular expression like `\d+` can be
 written as usual. The token table for the start of a string is computed once.
 
+**UTF-8 validation (`_UTF8_LEADS`).** Because a multi-byte character can be
+split across tokens, `_UTF8_LEADS` maps each valid lead byte (`0xC2`–`0xF4`) to
+`(remaining_bytes, min_next, max_next)` to enforce RFC 3629 rules:
+
+| Lead byte(s) | Rule `(remaining, min, max)` | Why |
+| --- | --- | --- |
+| `0xC2`–`0xDF` | `(1, 0x80, 0xBF)` | 2-byte sequence (`0xC0`–`0xC1` banned: overlong ASCII) |
+| `0xE0` | `(2, 0xA0, 0xBF)` | Prevents overlong 2-byte code points (`< U+0800`) |
+| `0xE1`–`0xEC`, `0xEE`–`0xEF` | `(2, 0x80, 0xBF)` | Standard 3-byte sequences |
+| `0xED` | `(2, 0x80, 0x9F)` | Blocks illegal UTF-16 surrogates (`U+D800`–`U+DFFF`) |
+| `0xF0` | `(3, 0x90, 0xBF)` | Prevents overlong 3-byte code points (`< U+10000`) |
+| `0xF1`–`0xF3` | `(3, 0x80, 0xBF)` | Standard 4-byte sequences |
+| `0xF4` | `(3, 0x80, 0x8F)` | Caps output at Unicode's limit (`U+10FFFF`) |
+
+After the first continuation byte is validated, any remaining bytes reset to
+the standard `0x80`–`0xBF` range.
+
 **Limits.** A number may take at most 32 tokens and a string at most the
 prompt's token count plus 16. Beyond that, the prompt is reported and skipped.
 
@@ -140,7 +157,7 @@ construction. A test gives the decoder random scores and checks that the
 result is always valid, and the output is validated again with pydantic.
 
 **Speed.** The SDK has no cache, so each token requires a full pass over the
-context. The first complete run on the 11 provided prompts took 87.7 seconds.
+context. To address that, we filter tokens according to whether they can be used to write a number, or how can this token affect the current state of a given string using `regular expressions`. This create an index made of a subset of tokens with *O(1)* check time instead. The first complete run on the 11 provided prompts took 87.7 seconds.
 
 **Accuracy.** Measured with `make evaluate`, which runs the produced calls and
 compares their results with a reference call (so different but equivalent
@@ -244,7 +261,9 @@ uv run python -m tools.validate_output data/input/functions_definition_hard_vers
 - [Andrej Karpathy youtube's channel](https://www.youtube.com/@AndrejKarpathy)
 - [Controlling your LLM: Deep dive into Constrained Generation](https://medium.com/@docherty/controlling-your-llm-deep-dive-into-constrained-generation-1e561c736a20)
 
-**Use of AI.** Claude (Anthropic) was used as a tutor and reviewer: to discuss
-the design stage by stage, to write the tests
-which I then ran, read and corrected, to analyse test and evaluation output,
-and to draft this README.
+**Use of AI.** Claude (Anthropic) was used as a tutor and reviewer:
+- To discuss the design stage by stage
+- To write the tests which I then ran, read and corrected, to analyse test and evaluation output.
+- To explain the edge cases arising on byte-level comparison.
+- To pinpoint the valid combination of bytes with their ranges.
+- To draft this README.
