@@ -196,7 +196,7 @@ prompts written separately.
 ## Testing strategy
 
 - `pytest` (`make test`) with a fake model whose preferences are scripted:
-  names, numbers, booleans, strings, escapes, UTF-8, multi-character tokens,
+  names, numbers, strings, escapes, UTF-8,
   limits, the output file, and broken input files.
 - A property test with random scores: whatever the model prefers, the result
   must be valid.

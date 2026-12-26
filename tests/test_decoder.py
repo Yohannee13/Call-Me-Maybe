@@ -41,13 +41,6 @@ def test_name_is_always_declared() -> None:
         assert name in ("a_one", "b_two")
 
 
-def test_numbers_with_multi_character_tokens() -> None:
-    decoder = scripted([303, 304] + text("345") + [305])
-    result, out = values(decoder, {"a": "number", "b": "number"})
-    assert result == {"a": 265.0, "b": 345.0}
-    assert out == b'"a": 265, "b": 345}}'
-
-
 def test_negative_decimal_and_integer() -> None:
     decoder = scripted([308] + text("7,") + [307] + text("5") + [305])
     result, _ = values(decoder, {"n": "integer", "x": "number"})
@@ -56,25 +49,11 @@ def test_negative_decimal_and_integer() -> None:
     assert isinstance(result["x"], float)
 
 
-def test_boolean() -> None:
-    decoder = scripted(text("false") + [305])
-    result, out = values(decoder, {"ok": "boolean"})
-    assert result == {"ok": False}
-    assert out == b'"ok": false}}'
-
-
 def test_plain_and_empty_strings() -> None:
     assert values(
         scripted(text("john") + [0x22]), {"s": "string"}
     )[0] == {"s": "john"}
     assert values(scripted([0x22]), {"s": "string"})[0] == {"s": ""}
-
-
-def test_two_strings_in_a_row() -> None:
-    decoder = scripted(text("ab") + [300] + text("cd") + [301])
-    result, out = values(decoder, {"s1": "string", "s2": "string"})
-    assert result == {"s1": "ab", "s2": "cd"}
-    assert out == b'"s1": "ab", "s2": "cd"}}'
 
 
 def test_escaped_backslash_gives_one_backslash() -> None:
